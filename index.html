@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NovaStore | متجر شامل احترافي</title>
+<meta name="description" content="متجر إلكتروني شامل لبيع جميع المنتجات بأفضل الأسعار">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+
+:root{
+--primary:#0d6efd;
+--orange:#ff7a00;
+--bg:#f5f7fb;
+--dark:#222;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif}
+
+body{background:var(--bg);color:var(--dark)}
+
+header{
+background:#fff;
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:15px 5%;
+box-shadow:0 2px 10px rgba(0,0,0,.05);
+position:sticky;
+top:0;
+z-index:1000;
+}
+
+.logo{font-size:22px;font-weight:800;color:var(--primary)}
+
+.search{
+flex:1;
+margin:0 20px;
+}
+
+.search input{
+width:100%;
+padding:10px;
+border-radius:8px;
+border:1px solid #ddd;
+}
+
+.header-icons span{
+margin:0 10px;
+cursor:pointer;
+font-weight:600;
+}
+
+button{
+background:var(--orange);
+color:#fff;
+border:none;
+padding:8px 15px;
+border-radius:6px;
+cursor:pointer;
+transition:.3s;
+}
+
+button:hover{opacity:.9}
+
+.slider{
+height:300px;
+background:linear-gradient(45deg,var(--primary),#003c9d);
+color:#fff;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:30px;
+font-weight:800;
+}
+
+.container{width:90%;margin:auto;padding:40px 0}
+
+.section-title{
+font-size:22px;
+margin-bottom:20px;
+border-right:4px solid var(--primary);
+padding-right:10px;
+}
+
+.products{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+gap:20px;
+}
+
+.card{
+background:#fff;
+padding:15px;
+border-radius:12px;
+box-shadow:0 5px 15px rgba(0,0,0,.05);
+transition:.3s;
+}
+
+.card:hover{transform:translateY(-5px)}
+
+.card img{
+width:100%;
+height:180px;
+object-fit:cover;
+border-radius:8px;
+}
+
+.price{color:var(--primary);font-weight:700;margin:5px 0}
+
+.old-price{text-decoration:line-through;color:#888;font-size:14px}
+
+.badge{
+background:red;
+color:#fff;
+padding:4px 8px;
+border-radius:6px;
+font-size:12px;
+}
+
+.cart{
+position:fixed;
+left:-400px;
+top:0;
+width:350px;
+height:100%;
+background:#fff;
+box-shadow:-5px 0 15px rgba(0,0,0,.1);
+padding:20px;
+transition:.3s;
+overflow:auto;
+z-index:2000;
+}
+
+.cart.active{left:0}
+
+.cart-item{
+display:flex;
+justify-content:space-between;
+margin:10px 0;
+}
+
+.whatsapp{
+position:fixed;
+bottom:20px;
+left:20px;
+background:#25d366;
+width:60px;
+height:60px;
+border-radius:50%;
+display:flex;
+align-items:center;
+justify-content:center;
+color:#fff;
+font-size:30px;
+text-decoration:none;
+}
+
+.admin{
+background:#fff;
+padding:20px;
+margin-top:40px;
+border-radius:12px;
+}
+
+input,select{
+padding:8px;
+margin:5px 0;
+width:100%;
+border-radius:6px;
+border:1px solid #ddd;
+}
+
+.countdown{
+color:red;
+font-weight:700;
+}
+
+@media(max-width:768px){
+.slider{height:200px;font-size:20px}
+}
+
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">NovaStore</div>
+<div class="search"><input type="text" id="search" placeholder="ابحث عن منتج..."></div>
+<div class="header-icons">
+<span onclick="toggleCart()">🛒 <span id="cart-count">0</span></span>
+</div>
+</header>
+
+<div class="slider">
+🔥 عروض كبرى تصل إلى 50% 🔥
+</div>
+
+<div class="container">
+
+<h2 class="section-title">أفضل العروض <span class="countdown" id="countdown"></span></h2>
+<div class="products" id="products"></div>
+
+<h2 class="section-title">لوحة التحكم</h2>
+<div class="admin">
+<input type="text" id="pname" placeholder="اسم المنتج">
+<input type="number" id="pprice" placeholder="السعر">
+<input type="text" id="pimage" placeholder="رابط الصورة">
+<select id="pcategory">
+<option>إلكترونيات</option>
+<option>ملابس</option>
+<option>ساعات</option>
+<option>عطور</option>
+<option>منزلية</option>
+<option>رقمية</option>
+</select>
+<button onclick="addProduct()">إضافة منتج</button>
+</div>
+
+</div>
+
+<div class="cart" id="cart">
+<h3>سلة المشتريات</h3>
+<div id="cart-items"></div>
+<h4>الإجمالي: <span id="total">0</span> جنيه</h4>
+<input type="text" id="coupon" placeholder="كود الخصم">
+<button onclick="applyCoupon()">تطبيق الكوبون</button>
+<button style="margin-top:10px;width:100%">الدفع عند الاستلام</button>
+</div>
+
+<a href="https://wa.me/201014436943" class="whatsapp">💬</a>
+
+<script>
+
+let products = JSON.parse(localStorage.getItem("products")) || [
+{id:1,name:"ساعة ذكية",price:1200,image:"https://images.unsplash.com/photo-1517430816045-df4b7de01a1d",category:"ساعات"},
+{id:2,name:"عطر فاخر",price:850,image:"https://images.unsplash.com/photo-1585386959984-a41552231658",category:"عطور"},
+{id:3,name:"سماعة بلوتوث",price:600,image:"https://images.unsplash.com/photo-1518449033140-78f1c8f2c5ad",category:"إلكترونيات"}
+];
+
+let cart=[];
+
+function renderProducts(){
+let container=document.getElementById("products");
+container.innerHTML="";
+products.forEach(p=>{
+container.innerHTML+=`
+<div class="card">
+<img src="${p.image}">
+<h4>${p.name}</h4>
+<div class="price">${p.price} جنيه</div>
+<button onclick="addToCart(${p.id})">إضافة للسلة</button>
+<button style="background:red;margin-top:5px" onclick="deleteProduct(${p.id})">حذف</button>
+</div>`;
+});
+localStorage.setItem("products",JSON.stringify(products));
+}
+
+function addProduct(){
+let name=document.getElementById("pname").value;
+let price=document.getElementById("pprice").value;
+let image=document.getElementById("pimage").value;
+let category=document.getElementById("pcategory").value;
+
+products.push({id:Date.now(),name,price,image,category});
+renderProducts();
+}
+
+function deleteProduct(id){
+products=products.filter(p=>p.id!==id);
+renderProducts();
+}
+
+function addToCart(id){
+let product=products.find(p=>p.id===id);
+cart.push(product);
+updateCart();
+alert("تم إضافة المنتج للسلة");
+}
+
+function updateCart(){
+let items=document.getElementById("cart-items");
+items.innerHTML="";
+let total=0;
+cart.forEach(p=>{
+items.innerHTML+=`<div class="cart-item"><span>${p.name}</span><span>${p.price}</span></div>`;
+total+=parseInt(p.price);
+});
+document.getElementById("total").innerText=total;
+document.getElementById("cart-count").innerText=cart.length;
+}
+
+function toggleCart(){
+document.getElementById("cart").classList.toggle("active");
+}
+
+function applyCoupon(){
+let code=document.getElementById("coupon").value;
+if(code=="SALE10"){
+let total=document.getElementById("total").innerText;
+document.getElementById("total").innerText=Math.floor(total*0.9);
+alert("تم تطبيق خصم 10%");
+}
+}
+
+function startCountdown(){
+let end=new Date().getTime()+86400000;
+let x=setInterval(function(){
+let now=new Date().getTime();
+let distance=end-now;
+let hours=Math.floor((distance%(1000*60*60*24))/(1000*60*60));
+let minutes=Math.floor((distance%(1000*60*60))/(1000*60));
+let seconds=Math.floor((distance%(1000*60))/1000);
+document.getElementById("countdown").innerHTML=`ينتهي خلال ${hours}:${minutes}:${seconds}`;
+},1000);
+}
+
+renderProducts();
+startCountdown();
+
+</script>
+
+</body>
+</html>
